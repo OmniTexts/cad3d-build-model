@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+*-cad3d/
+cad3d-output/

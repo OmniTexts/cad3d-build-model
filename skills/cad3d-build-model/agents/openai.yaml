@@ -1,0 +1,7 @@
+interface:
+  display_name: "CAD3D Build Model"
+  short_description: "检查 CAD 图纸并生成可评审的实体 GLB 模型"
+  default_prompt: "使用 $cad3d-build-model 检查这份 DWG 或 DXF，生成实体 GLB 和建模报告，并列出需要人工复核的问题。"
+  brand_color: "#C46A2D"
+policy:
+  allow_implicit_invocation: true
