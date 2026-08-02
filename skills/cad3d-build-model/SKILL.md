@@ -34,9 +34,10 @@ node scripts/build-model.mjs drawing.dwg \
 ```
 
 4. Read `parse/drawing.json` before accepting the model. Check units, extents, layer counts, block counts, unsupported entities, warnings, and whether geometry is split into remote plan regions.
-5. Read `model/modeling-report.json` and `model/semantic-model.json`. Report object count, region count, status, assumptions, omissions, warnings, and errors.
+5. Read `model/modeling-report.json` and `model/semantic-model.json`. Report protocol version, capabilities, building and site-object counts, scheme-region count, status, assumptions, omissions, warnings, and errors.
 6. Validate that each requested GLB exists, is nonempty, and starts with the binary glTF magic `glTF`. The script performs this check and writes `build-summary.json`.
 7. Provide the exact output paths and distinguish source-derived values from defaults or inferred values.
+8. For `cad3d.semantic-model` 1.1 or later, verify that scheme regions, layer roles, presentation hints, and source provenance survive into GLB extras. Treat a generic GLB viewer as a fallback; use a CAD3D-aware viewer for scheme, layer, and parameter review.
 
 For issue meanings and recovery actions, read [references/diagnostics.md](references/diagnostics.md). For output contracts, read [references/contracts.md](references/contracts.md).
 
@@ -52,6 +53,8 @@ Use `--strict` when automation must fail on anything other than `ready`. Without
 
 - Set `--units` only when title blocks, dimension values, project conventions, or user confirmation provide evidence. Never choose units merely to make extents look plausible.
 - Use `--profile` to adjust recognition patterns, default heights, limits, or material mappings for a known drawing family. Preserve the profile alongside outputs for reproducibility.
+- Use `profile.regionLabels` only when scheme order and identity are supported by the drawing or user confirmation. Do not rename automatically clustered regions to B/C/D without evidence.
+- Review site objects separately from buildings. Road, greenery, site, and redline polygons come from explicit layer matches; unsupported planting blocks, vehicles, people, or open traffic lines remain omissions unless a deterministic asset rule exists.
 - Prefer correcting source layers, closed boundaries, labels, or units in CAD when geometry is ambiguous. Re-upload the corrected DWG or DXF and rerun the same command.
 - Never invent missing buildings, doors, windows, floors, heights, or structural details. Record a proposed value as an assumption if a planning preview is still useful.
 - Do not silently discard unsupported entities. Keep them in the report and explain whether they affect linework fidelity or solid modeling.
@@ -62,7 +65,7 @@ Return a concise handoff containing:
 
 - source filename and detected/overridden units;
 - parser entity, layer, and block counts;
-- model status, object count, region count, and GLB size;
+- semantic protocol version, model status, building/site-object counts, scheme-region count, and GLB size;
 - assumptions and unresolved issues grouped by severity;
 - absolute paths to `drawing.json`, `drawing.glb` when requested, `semantic-model.json`, `modeling-report.json`, `model.glb`, and `build-summary.json`;
 - the next concrete correction when status is `needs-review`.

@@ -28,7 +28,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | [`@omnitexts/cad3d-cli`](https://github.com/OmniTexts/cad3d-cli) | 读取 DWG 或 ASCII DXF，统一坐标、单位、图层、图块和图元 | Node.js、LibreDWG WebAssembly、`dxf-parser`、Three.js | `drawing.json`、可选 `drawing.glb` |
 | [`@omnitexts/cad3d-modeler`](https://github.com/OmniTexts/cad3d-modeler) | 根据闭合轮廓、图层、附近文字和 Profile 生成方案级实体 | Node.js、规则识别、JSON Schema、Three.js/GLB/PBR | `semantic-model.json`、`modeling-report.json`、`model.glb` |
-| [`cad3d-viewer`](https://github.com/OmniTexts/cad3d-viewer) | 在浏览器本地完成转换并评审实体或线框模型 | Vite、Three.js、Web Worker、WebAssembly、PBR、GTAO、SMAA | 浏览器交互界面和本地下载文件 |
+| [`cad3d-viewer`](https://github.com/OmniTexts/cad3d-viewer) | 在浏览器本地读取 GLB，评审方案、图层、构件参数和展示材质 | Vite、Three.js、GLB extras、HDR、PBR、GTAO、SMAA | 不上传文件的在线三维评审界面 |
 | `cad3d-build-model` | 让 Codex 编排上述工具，解释问题并执行有依据的修正 | Codex Skill、Node.js 编排脚本、诊断规则 | 完整产物目录和 `build-summary.json` |
 
 核心算法不要求 LLM 参与。LLM 只处理工作流编排和诊断，不应静默虚构缺失的高度、楼层、门窗、用途或结构参数。
@@ -43,7 +43,7 @@ flowchart LR
 先安装两个执行工具：
 
 ```bash
-npm install --global @omnitexts/cad3d-cli@^0.2.0 @omnitexts/cad3d-modeler@^0.1.0
+npm install --global @omnitexts/cad3d-cli@^0.2.0 @omnitexts/cad3d-modeler@^0.2.0
 ```
 
 确认命令可用：
@@ -135,6 +135,7 @@ Skill 会重点检查：
 - 厂房、仓库、办公楼、工棚和雨棚等用途文字能否与轮廓可靠关联；
 - 标注面积与几何面积是否冲突；
 - 一张总图中是否存在多个相互分离的方案或图框；
+- 协议版本、方案区域、道路/绿地/红线等场地对象和 Viewer 展示提示是否完整；
 - 高度、层数、屋顶和构件参数来自图纸、Profile 还是默认假设；
 - GLB 文件头、产物路径和结构化报告是否完整。
 

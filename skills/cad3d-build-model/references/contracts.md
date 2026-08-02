@@ -11,13 +11,27 @@
 
 `cad3d-modeler` writes the model stage under `model/`:
 
-- `semantic-model.json`: recognized model objects, geometry, semantic types, heights, materials, confidence, assumptions, and spatial regions.
+- `semantic-model.json`: versioned `cad3d.semantic-model` data containing building objects, site objects, geometry, parameters, materials, confidence, assumptions, scheme regions, capabilities, and presentation hints.
 - `modeling-report.json`: overall status, summary counters, issue codes, suggested actions, and assumptions.
-- `model.glb`: PBR planning model for Three.js or another glTF-compatible viewer.
+- `model.glb`: normal glTF 2.0 binary with PBR geometry and a compatible subset of semantic data in glTF extras.
+
+### Semantic model 1.1
+
+The 1.1 contract keeps the existing `objects` and `regions` collections and adds:
+
+- `capabilities`: supported contract features;
+- `presentation`: viewer hints such as material mode, environment, and layer definitions;
+- `siteObjects`: explicit `site`, `road`, `greenery`, and `redline` polygons;
+- scheme-oriented regions with `role`, `schemeId`, and `siteObjectIds`;
+- complete building parameters and source provenance in GLB extras.
+
+The GLB hierarchy is organized as scheme region -> semantic layer -> object. A CAD3D-aware viewer should understand `buildings`, `site`, `landscape`, `traffic`, and `redline` layer roles. Generic glTF viewers may ignore extras but must still render the geometry.
+
+The semantic JSON remains authoritative. The GLB embeds the fields needed for local review, but does not replace the complete modeling report.
 
 ## Orchestration Summary
 
-`scripts/build-model.mjs` writes `build-summary.json` at the output root. It records source and output paths, parser summary, modeler status and counts, GLB byte lengths, and validation results.
+`scripts/build-model.mjs` writes `build-summary.json` at the output root. It records source and output paths, parser summary, semantic protocol version, modeler status and capabilities, building/site-object/region counts, GLB byte lengths, and validation results.
 
 Status meanings:
 

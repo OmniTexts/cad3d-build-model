@@ -60,7 +60,7 @@ async function run(options) {
   const parserSummary = summarizeDrawing(drawing);
   const summary = {
     schema: "cad3d.build-summary",
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     source: {
       path: inputPath,
       byteLength: inputStat.size,
@@ -99,10 +99,14 @@ async function run(options) {
     ]);
     summary.model = {
       status: report.status,
+      semanticSchemaVersion: semanticModel.schemaVersion ?? null,
+      capabilities: semanticModel.capabilities ?? [],
       objectCount: semanticModel.objects?.length ?? 0,
+      siteObjectCount: semanticModel.siteObjects?.length ?? 0,
       regionCount: semanticModel.regions?.length ?? 1,
       issueCount: report.issues?.length ?? 0,
       assumptionCount: report.assumptions?.length ?? 0,
+      presentation: semanticModel.presentation ?? null,
       semanticModel: semanticPath,
       modelingReport: reportPath,
       glb: modelGlb,
